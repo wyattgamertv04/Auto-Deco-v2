@@ -3,10 +3,9 @@
 #include <Geode/Geode.hpp>
 #include <Geode/ui/NineSlice.hpp>
 #include <Geode/ui/TextInput.hpp>
-#include <Geode/utils/async.hpp>
-#include <Geode/utils/web.hpp>
 #include <functional>
 #include "DecoPlanner.hpp"
+#include "WGAI.hpp"
 
 class AutoDecoPopup : public geode::Popup, public LevelDownloadDelegate {
 public:
@@ -66,6 +65,7 @@ private:
     int m_referenceID = 0;
     std::vector<int> m_referenceIDs;
     std::function<void()> m_afterDownload;
-    // Cancels the request if the popup is closed.
-    geode::async::TaskHolder<geode::utils::web::WebResponse> m_request;
+    // What WGAI has understood so far, so follow-ups build on it.
+    WGAI::Brief m_brief;
+    bool m_hasBrief = false;
 };

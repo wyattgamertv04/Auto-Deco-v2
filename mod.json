@@ -8,28 +8,10 @@
     },
     "id": "wyattgamertv.autodeco",
     "name": "Auto Deco",
-    "version": "v0.1.0",
+    "version": "v0.2.0",
     "developer": "WyattGamerTV",
-    "description": "Adds decoration around your selected objects, using offline presets or your own AI API key.",
+    "description": "Adds decoration around your selected objects, with WGAI, a built-in offline assistant.",
     "settings": {
-        "api-url": {
-            "name": "AI API URL",
-            "description": "An OpenAI-compatible chat completions endpoint (https).",
-            "type": "string",
-            "default": "https://api.openai.com/v1/chat/completions"
-        },
-        "api-key": {
-            "name": "API Key",
-            "description": "Stored as plain text on this device. Leave empty to use offline presets only.",
-            "type": "string",
-            "default": ""
-        },
-        "model": {
-            "name": "Model",
-            "description": "The model name your API provider expects.",
-            "type": "string",
-            "default": ""
-        },
         "max-objects": {
             "name": "Max Objects Per Run",
             "type": "int",

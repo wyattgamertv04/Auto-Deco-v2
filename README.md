@@ -16,7 +16,7 @@ Targets Geode 6.1.0 and GD 2.2091. **Not yet compiled or tested in game.**
 ## Use
 Open a copy of a level, select objects and press **Deco**.
 - **Styles:** pick a card, then **Preview** (count only) or **Decorate**.
-- **AI Chat:** type a request, **Send**, then **Place**. **Undo** removes the last batch.
+- **WGAI:** type a request, **Send**, then **Place**. **Undo** removes the last batch.
 
 ## Reference level
 Enter a level ID to download it from the GD servers. The mod takes its most used

@@ -1,5 +1,4 @@
 #include "AutoDecoPopup.hpp"
-#include "AIClient.hpp"
 #include "ApplyDeco.hpp"
 #include "ReferenceStyle.hpp"
 
@@ -54,7 +53,7 @@ bool AutoDecoPopup::init(LevelEditorLayer* editor) {
 
     m_styleTab = this->addButton("Styles", menu_selector(AutoDecoPopup::onTab), -55, 95);
     m_styleTab->setTag(0);
-    m_aiTab = this->addButton("AI Chat", menu_selector(AutoDecoPopup::onTab), 55, 95);
+    m_aiTab = this->addButton("WGAI", menu_selector(AutoDecoPopup::onTab), 55, 95);
     m_aiTab->setTag(1);
 
     // Styles tab
@@ -116,7 +115,7 @@ bool AutoDecoPopup::init(LevelEditorLayer* editor) {
     m_status = CCLabelBMFont::create("", "bigFont.fnt");
     m_mainLayer->addChildAtPosition(m_status, geode::Anchor::Center, ccp(0, -125));
 
-    this->say("Auto Deco: Select objects, then describe a style.");
+    this->say("WGAI: Select objects, then tell me the look you want.");
     this->setStatus("Use a copy of your level.");
     m_cards[0]->setColor({ 80, 200, 80 });
     for (std::size_t i = 1; i < m_cards.size(); ++i) m_cards[i]->setColor({ 40, 70, 130 });
@@ -282,39 +281,27 @@ void AutoDecoPopup::onSend(CCObject*) {
     if (m_busy) return;
     std::string prompt = m_prompt->getString();
     if (prompt.empty()) return;
-    if (!AIClient::configured()) {
-        this->say("Auto Deco: Add your API key and model in mod settings.");
-        return;
-    }
 
     this->withReference([this, prompt] {
         std::vector<DecoAnchor> anchors;
         if (!this->readSelection(anchors)) return;
 
-        auto preset = this->presetPlan(anchors);
-        auto max = static_cast<std::size_t>(Mod::get()->getSettingValue<int64_t>("max-objects"));
-        m_busy = true;
-        m_pending.clear();
+        auto brief = m_brief;
+        if (!m_hasBrief) brief.style = m_style;
         m_prompt->setString("");
         this->say("You: " + prompt);
-        this->setStatus("Asking the AI...");
-        m_request.spawn(
-            AIClient::request(anchors, m_style, prompt),
-            [this, anchors, preset, max](web::WebResponse response) {
-                m_busy = false;
-                m_pending = AIClient::parse(response, anchors, max);
-                if (m_pending.empty()) {
-                    log::warn("AI request unusable, HTTP {}", response.code());
-                    m_pending = preset;
-                    this->say("Auto Deco: AI failed. Place uses your preset style.");
-                }
-                else {
-                    this->say(fmt::format(
-                        "Auto Deco: Planned {} objects. Press Place.", m_pending.size()));
-                }
-                this->setStatus("Ready.");
-            }
-        );
+        if (!WGAI::read(prompt, brief)) {
+            this->say("WGAI: Try glow, clean, tech, dark, bubbles, more, less, bigger or higher.");
+            return;
+        }
+        m_brief = brief;
+        m_hasBrief = true;
+
+        auto max = static_cast<std::size_t>(Mod::get()->getSettingValue<int64_t>("max-objects"));
+        m_pending = WGAI::plan(anchors, brief, static_cast<std::uint32_t>(m_referenceID), max);
+        this->say(fmt::format(
+            "WGAI: {}. {} objects ready, press Place.",
+            WGAI::describe(brief), m_pending.size()));
     });
 }
 
