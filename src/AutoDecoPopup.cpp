@@ -391,8 +391,8 @@ void AutoDecoPopup::buildLayout(bool remix) {
                 || type == GameObjectType::Slope;
         };
         auto result = remix
-            ? Layout::remix(m_referenceData, static_cast<std::uint32_t>(m_referenceID), kMax)
-            : Layout::copy(m_referenceData, m_keepDeco, isSolidOrHazard, kMax);
+            ? LayoutGen::remix(m_referenceData, static_cast<std::uint32_t>(m_referenceID), kMax)
+            : LayoutGen::copy(m_referenceData, m_keepDeco, isSolidOrHazard, kMax);
         if (result.kept == 0) {
             this->setStatus(fmt::format("Nothing to place. Read {} objects.", result.total));
             return;

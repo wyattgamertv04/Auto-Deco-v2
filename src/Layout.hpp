@@ -6,7 +6,7 @@
 
 // Turns a decompressed level string into a layout.
 // No Geode or GD code here, so this file can be tested on its own.
-namespace Layout {
+namespace LayoutGen {
     struct Result {
         std::string objects;  // ready for the editor, "1,id,2,x,3,y,...;"
         std::size_t kept = 0;

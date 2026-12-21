@@ -61,7 +61,7 @@ namespace {
         return out;
     }
 
-    void add(Layout::Result& result, int id, float x, float y) {
+    void add(LayoutGen::Result& result, int id, float x, float y) {
         result.objects += "1," + std::to_string(id)
             + ",2," + std::to_string(static_cast<int>(x))
             + ",3," + std::to_string(static_cast<int>(y)) + ";";
@@ -69,7 +69,7 @@ namespace {
     }
 }
 
-Layout::Result Layout::copy(
+LayoutGen::Result LayoutGen::copy(
     std::string const& level, bool keepDeco,
     std::function<bool(int)> const& isSolidOrHazard, std::size_t maxObjects
 ) {
@@ -88,7 +88,7 @@ Layout::Result Layout::copy(
     return result;
 }
 
-Layout::Result Layout::remix(std::string const& level, std::uint32_t seed, std::size_t maxObjects) {
+LayoutGen::Result LayoutGen::remix(std::string const& level, std::uint32_t seed, std::size_t maxObjects) {
     Result result;
     auto objects = parse(level);
     result.total = objects.size();
