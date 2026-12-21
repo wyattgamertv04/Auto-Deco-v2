@@ -1,5 +1,6 @@
 #include "AutoDecoPopup.hpp"
 #include "ApplyDeco.hpp"
+#include "Layout.hpp"
 #include "ReferenceStyle.hpp"
 
 using namespace geode::prelude;
@@ -51,10 +52,12 @@ bool AutoDecoPopup::init(LevelEditorLayer* editor) {
     m_editor = editor;
     this->setTitle("Auto Deco");
 
-    m_styleTab = this->addButton("Styles", menu_selector(AutoDecoPopup::onTab), -55, 95);
+    m_styleTab = this->addButton("Styles", menu_selector(AutoDecoPopup::onTab), -115, 95);
     m_styleTab->setTag(0);
-    m_aiTab = this->addButton("WGAI", menu_selector(AutoDecoPopup::onTab), 55, 95);
+    m_aiTab = this->addButton("WGAI", menu_selector(AutoDecoPopup::onTab), 0, 95);
     m_aiTab->setTag(1);
+    m_layoutTab = this->addButton("Layout", menu_selector(AutoDecoPopup::onTab), 115, 95);
+    m_layoutTab->setTag(2);
 
     // Styles tab
     char const* hints[kStyleCount] = {
@@ -112,6 +115,27 @@ bool AutoDecoPopup::init(LevelEditorLayer* editor) {
     m_aiNodes.push_back(this->addButton(
         "Undo", menu_selector(AutoDecoPopup::onUndo), 110, -96));
 
+    // Layout tab
+    auto info = CCLabelBMFont::create(
+        "Enter a Level ID below.\nUse an empty level.", "bigFont.fnt",
+        600.f, kCCTextAlignmentCenter);
+    info->setScale(0.45f);
+    m_mainLayer->addChildAtPosition(info, geode::Anchor::Center, ccp(0, 40));
+    m_layoutNodes.push_back(info);
+
+    m_keepSprite = ButtonSprite::create("Deco: off");
+    auto keep = CCMenuItemSpriteExtra::create(
+        m_keepSprite, this, menu_selector(AutoDecoPopup::onKeepDeco));
+    m_buttonMenu->addChildAtPosition(keep, geode::Anchor::Center, ccp(0, -12));
+    m_layoutNodes.push_back(keep);
+
+    m_layoutNodes.push_back(this->addButton(
+        "Copy", menu_selector(AutoDecoPopup::onCopyLayout), -110, -96));
+    m_layoutNodes.push_back(this->addButton(
+        "Remix", menu_selector(AutoDecoPopup::onRemixLayout), 0, -96));
+    m_layoutNodes.push_back(this->addButton(
+        "Undo", menu_selector(AutoDecoPopup::onUndo), 110, -96));
+
     m_status = CCLabelBMFont::create("", "bigFont.fnt");
     m_mainLayer->addChildAtPosition(m_status, geode::Anchor::Center, ccp(0, -125));
 
@@ -119,17 +143,21 @@ bool AutoDecoPopup::init(LevelEditorLayer* editor) {
     this->setStatus("Use a copy of your level.");
     m_cards[0]->setColor({ 80, 200, 80 });
     for (std::size_t i = 1; i < m_cards.size(); ++i) m_cards[i]->setColor({ 40, 70, 130 });
-    this->showTab(false);
+    this->showTab(0);
     return true;
 }
 
-void AutoDecoPopup::showTab(bool ai) {
-    for (auto node : m_styleNodes) node->setVisible(!ai);
-    for (auto node : m_aiNodes) node->setVisible(ai);
-    m_levelID->setEnabled(!ai);
-    m_prompt->setEnabled(ai);
-    m_styleTab->setOpacity(ai ? 120 : 255);
-    m_aiTab->setOpacity(ai ? 255 : 120);
+void AutoDecoPopup::showTab(int tab) {
+    for (auto node : m_styleNodes) node->setVisible(tab == 0);
+    for (auto node : m_aiNodes) node->setVisible(tab == 1);
+    for (auto node : m_layoutNodes) node->setVisible(tab == 2);
+    // The Level ID box is shared by the Styles and Layout tabs.
+    m_levelID->setVisible(tab != 1);
+    m_levelID->setEnabled(tab != 1);
+    m_prompt->setEnabled(tab == 1);
+    m_styleTab->setOpacity(tab == 0 ? 255 : 120);
+    m_aiTab->setOpacity(tab == 1 ? 255 : 120);
+    m_layoutTab->setOpacity(tab == 2 ? 255 : 120);
 }
 
 void AutoDecoPopup::setStatus(std::string const& text) {
@@ -198,6 +226,7 @@ void AutoDecoPopup::levelDownloadFinished(GJGameLevel* level) {
     });
     m_referenceID = m_wantedID;
     m_referenceIDs = ids;
+    m_referenceData = data;
     if (ids.empty()) {
         // Report what was read, then carry on with the default pieces.
         auto all = ReferenceStyle::topDecoIDs(data, [](int) { return true; }, 100000);
@@ -259,7 +288,7 @@ void AutoDecoPopup::confirmPlace(std::vector<DecoOp> ops) {
 // --- Buttons ---
 
 void AutoDecoPopup::onTab(CCObject* sender) {
-    this->showTab(sender->getTag() == 1);
+    this->showTab(sender->getTag());
 }
 
 void AutoDecoPopup::onCard(CCObject* sender) {
@@ -331,4 +360,55 @@ void AutoDecoPopup::onUndo(CCObject*) {
     m_editor->m_editorUI->undoLastAction(nullptr);
     m_canUndo = false;
     this->setStatus("Undone.");
+}
+
+void AutoDecoPopup::onKeepDeco(CCObject*) {
+    m_keepDeco = !m_keepDeco;
+    m_keepSprite->setString(m_keepDeco ? "Deco: on" : "Deco: off");
+}
+
+void AutoDecoPopup::onCopyLayout(CCObject*) {
+    this->buildLayout(false);
+}
+
+void AutoDecoPopup::onRemixLayout(CCObject*) {
+    this->buildLayout(true);
+}
+
+void AutoDecoPopup::buildLayout(bool remix) {
+    if (m_busy) return;
+    if (utils::numFromString<int>(m_levelID->getString()).unwrapOr(0) <= 0) {
+        this->setStatus("Enter a Level ID first.");
+        return;
+    }
+    this->withReference([this, remix] {
+        constexpr std::size_t kMax = 40000;
+        auto isSolidOrHazard = [](int id) {
+            auto object = GameObject::createWithKey(id);
+            if (!object) return false;
+            auto type = object->m_objectType;
+            return type == GameObjectType::Solid || type == GameObjectType::Hazard
+                || type == GameObjectType::Slope;
+        };
+        auto result = remix
+            ? Layout::remix(m_referenceData, static_cast<std::uint32_t>(m_referenceID), kMax)
+            : Layout::copy(m_referenceData, m_keepDeco, isSolidOrHazard, kMax);
+        if (result.kept == 0) {
+            this->setStatus(fmt::format("Nothing to place. Read {} objects.", result.total));
+            return;
+        }
+        createQuickPopup(
+            "Auto Deco",
+            fmt::format("Place {} objects (level has {})?", result.kept, result.total),
+            "Cancel", "Place",
+            [this, objects = result.objects](auto, bool place) {
+                if (!place) return;
+                auto created = m_editor->createObjectsFromString(objects, false, false);
+                m_editor->m_editorUI->updateButtons();
+                auto count = created ? created->count() : 0;
+                m_canUndo = count > 0;
+                this->setStatus(fmt::format("Added {} objects.", count));
+            }
+        );
+    });
 }

@@ -33,7 +33,11 @@ private:
     void onPlace(cocos2d::CCObject*);
     void onUndo(cocos2d::CCObject*);
 
-    void showTab(bool ai);
+    void showTab(int tab);
+    void onKeepDeco(cocos2d::CCObject*);
+    void onCopyLayout(cocos2d::CCObject*);
+    void onRemixLayout(cocos2d::CCObject*);
+    void buildLayout(bool remix);
     // Downloads the reference level if needed, then runs the next step.
     void withReference(std::function<void()> next);
     // Fills anchors from the selection, or warns and returns false.
@@ -50,6 +54,11 @@ private:
 
     std::vector<cocos2d::CCNode*> m_styleNodes;
     std::vector<cocos2d::CCNode*> m_aiNodes;
+    std::vector<cocos2d::CCNode*> m_layoutNodes;
+    CCMenuItemSpriteExtra* m_layoutTab = nullptr;
+    ButtonSprite* m_keepSprite = nullptr;
+    bool m_keepDeco = false;
+    std::string m_referenceData;
     std::vector<geode::NineSlice*> m_cards;
     CCMenuItemSpriteExtra* m_styleTab = nullptr;
     CCMenuItemSpriteExtra* m_aiTab = nullptr;
