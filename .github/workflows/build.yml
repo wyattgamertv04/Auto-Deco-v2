@@ -1,37 +1,30 @@
 name: Build Geode Mod
-
-on:
-  push:
-  workflow_dispatch:
-
+on: [push, workflow_dispatch]
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: Windows
-            os: windows-latest
-          - name: Android64
-            os: ubuntu-latest
+          - os: windows-latest
+          - os: ubuntu-latest
             target: Android64
-          - name: Android32
-            os: ubuntu-latest
+          - os: ubuntu-latest
             target: Android32
-
-    name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-
     steps:
       - uses: actions/checkout@v4
-
-      - name: Build the mod
-        id: build
-        uses: geode-sdk/build-geode-mod@main
+      - uses: geode-sdk/build-geode-mod@main
         with:
+          combine: true
           target: ${{ matrix.target }}
-
+  package:
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: build
       - uses: actions/upload-artifact@v4
         with:
-          name: autodeco-${{ matrix.name }}
+          name: Build Output
           path: ${{ steps.build.outputs.build-output }}
