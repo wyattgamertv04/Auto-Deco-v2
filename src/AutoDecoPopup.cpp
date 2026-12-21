@@ -196,13 +196,26 @@ void AutoDecoPopup::levelDownloadFinished(GJGameLevel* level) {
         auto object = GameObject::createWithKey(objectID);
         return object && object->m_objectType == GameObjectType::Decoration;
     });
-    if (ids.empty()) {
-        this->setStatus("No decoration found in that level.");
-        return;
-    }
     m_referenceID = m_wantedID;
     m_referenceIDs = ids;
-    this->setStatus("Reference level loaded.");
+    if (ids.empty()) {
+        // Report what was read, then carry on with the default pieces.
+        auto all = ReferenceStyle::topDecoIDs(data, [](int) { return true; }, 100000);
+        std::string sample;
+        for (std::size_t i = 0; i < all.size() && i < 3; ++i) {
+            auto object = GameObject::createWithKey(all[i]);
+            sample += fmt::format(
+                " {}:{}", all[i],
+                object ? static_cast<int>(object->m_objectType) : -1);
+        }
+        this->say(fmt::format(
+            "WGAI: No deco read from that level, using my own. Code {}{}",
+            all.size(), sample));
+        this->setStatus("Reference not used.");
+    }
+    else {
+        this->setStatus("Reference level loaded.");
+    }
     if (m_afterDownload) m_afterDownload();
 }
 
