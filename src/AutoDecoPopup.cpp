@@ -214,14 +214,14 @@ void AutoDecoPopup::levelDownloadFailed(int response) {
     this->setStatus("Could not download that level. Check the ID.");
 }
 
-bool AutoDecoPopup::readSelection(std::vector<Anchor>& anchors) {
+bool AutoDecoPopup::readSelection(std::vector<DecoAnchor>& anchors) {
     anchors = ApplyDeco::selectedAnchors(m_editor);
     if (!anchors.empty()) return true;
     FLAlertLayer::create("Auto Deco", "Select some objects first.", "OK")->show();
     return false;
 }
 
-std::vector<DecoOp> AutoDecoPopup::presetPlan(std::vector<Anchor> const& anchors) {
+std::vector<DecoOp> AutoDecoPopup::presetPlan(std::vector<DecoAnchor> const& anchors) {
     auto max = static_cast<std::size_t>(Mod::get()->getSettingValue<int64_t>("max-objects"));
     return DecoPlanner::plan(anchors, m_style, static_cast<std::uint32_t>(m_referenceID), max);
 }
@@ -262,7 +262,7 @@ void AutoDecoPopup::onCard(CCObject* sender) {
 void AutoDecoPopup::onPreview(CCObject*) {
     if (m_busy) return;
     this->withReference([this] {
-        std::vector<Anchor> anchors;
+        std::vector<DecoAnchor> anchors;
         if (!this->readSelection(anchors)) return;
         auto count = this->presetPlan(anchors).size();
         this->setStatus(fmt::format("Would add {} objects.", count));
@@ -272,7 +272,7 @@ void AutoDecoPopup::onPreview(CCObject*) {
 void AutoDecoPopup::onDecorate(CCObject*) {
     if (m_busy) return;
     this->withReference([this] {
-        std::vector<Anchor> anchors;
+        std::vector<DecoAnchor> anchors;
         if (!this->readSelection(anchors)) return;
         this->confirmPlace(this->presetPlan(anchors));
     });
@@ -288,7 +288,7 @@ void AutoDecoPopup::onSend(CCObject*) {
     }
 
     this->withReference([this, prompt] {
-        std::vector<Anchor> anchors;
+        std::vector<DecoAnchor> anchors;
         if (!this->readSelection(anchors)) return;
 
         auto preset = this->presetPlan(anchors);

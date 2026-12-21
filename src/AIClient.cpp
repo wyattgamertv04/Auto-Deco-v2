@@ -20,7 +20,7 @@ bool AIClient::configured() {
 }
 
 web::WebFuture AIClient::request(
-    std::vector<Anchor> const& anchors, Style style, std::string const& prompt
+    std::vector<DecoAnchor> const& anchors, Style style, std::string const& prompt
 ) {
     std::string list;
     for (std::size_t i = 0; i < std::min(anchors.size(), kMaxAnchorsSent); ++i) {
@@ -47,13 +47,13 @@ web::WebFuture AIClient::request(
     auto req = web::WebRequest();
     req.header("Authorization", fmt::format("Bearer {}", setting("api-key")));
     req.bodyJSON(body);
-    req.timeout(std::chrono::seconds(45));
+    req.timeout(asp::Duration::fromSecs(45));
     return req.post(setting("api-url"));
 }
 
 std::vector<DecoOp> AIClient::parse(
     web::WebResponse const& response,
-    std::vector<Anchor> const& anchors, std::size_t maxObjects
+    std::vector<DecoAnchor> const& anchors, std::size_t maxObjects
 ) {
     std::vector<DecoOp> ops;
     if (!response.ok()) return ops;

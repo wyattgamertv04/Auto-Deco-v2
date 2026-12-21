@@ -38,8 +38,8 @@ private:
     // Downloads the reference level if needed, then runs the next step.
     void withReference(std::function<void()> next);
     // Fills anchors from the selection, or warns and returns false.
-    bool readSelection(std::vector<Anchor>& anchors);
-    std::vector<DecoOp> presetPlan(std::vector<Anchor> const& anchors);
+    bool readSelection(std::vector<DecoAnchor>& anchors);
+    std::vector<DecoOp> presetPlan(std::vector<DecoAnchor> const& anchors);
     void confirmPlace(std::vector<DecoOp> ops);
     void say(std::string const& line);
     void setStatus(std::string const& text);

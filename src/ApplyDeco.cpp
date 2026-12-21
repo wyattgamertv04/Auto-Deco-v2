@@ -19,8 +19,8 @@ namespace {
     constexpr float kYOffset = 90.f;
 }
 
-std::vector<Anchor> ApplyDeco::selectedAnchors(LevelEditorLayer* editor) {
-    std::vector<Anchor> anchors;
+std::vector<DecoAnchor> ApplyDeco::selectedAnchors(LevelEditorLayer* editor) {
+    std::vector<DecoAnchor> anchors;
     if (!editor || !editor->m_editorUI) return anchors;
 
     auto selected = editor->m_editorUI->getSelectedObjects();

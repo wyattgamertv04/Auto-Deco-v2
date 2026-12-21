@@ -22,7 +22,7 @@ const char* DecoPlanner::styleName(Style style) {
 }
 
 std::vector<DecoOp> DecoPlanner::plan(
-    std::vector<Anchor> const& anchors, Style style,
+    std::vector<DecoAnchor> const& anchors, Style style,
     std::uint32_t seed, std::size_t maxObjects
 ) {
     std::vector<DecoOp> ops;

@@ -12,7 +12,7 @@ constexpr int kStyleCount = 4;
 // The only kinds of decoration that can ever be placed.
 enum class DecoKind { Glow, Accent, Panel, Backing };
 
-struct Anchor { float x; float y; };
+struct DecoAnchor { float x; float y; };
 
 struct DecoOp {
     DecoKind kind;
@@ -24,7 +24,7 @@ struct DecoOp {
 struct DecoPlanner {
     static const char* styleName(Style style);
     static std::vector<DecoOp> plan(
-        std::vector<Anchor> const& anchors, Style style,
+        std::vector<DecoAnchor> const& anchors, Style style,
         std::uint32_t seed, std::size_t maxObjects
     );
 };
