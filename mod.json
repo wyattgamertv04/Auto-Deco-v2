@@ -1,0 +1,49 @@
+{
+    "geode": "6.1.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091",
+        "mac": "2.2091",
+        "ios": "2.2091"
+    },
+    "id": "wyattgamertv.autodeco",
+    "name": "Auto Deco",
+    "version": "v0.1.0",
+    "developer": "WyattGamerTV",
+    "description": "Adds decoration around your selected objects, using offline presets or your own AI API key.",
+    "settings": {
+        "api-url": {
+            "name": "AI API URL",
+            "description": "An OpenAI-compatible chat completions endpoint (https).",
+            "type": "string",
+            "default": "https://api.openai.com/v1/chat/completions"
+        },
+        "api-key": {
+            "name": "API Key",
+            "description": "Stored as plain text on this device. Leave empty to use offline presets only.",
+            "type": "string",
+            "default": ""
+        },
+        "model": {
+            "name": "Model",
+            "description": "The model name your API provider expects.",
+            "type": "string",
+            "default": ""
+        },
+        "max-objects": {
+            "name": "Max Objects Per Run",
+            "type": "int",
+            "default": 200,
+            "min": 1,
+            "max": 1000
+        },
+        "color-channel": {
+            "name": "Deco Color Channel",
+            "description": "Pick a channel your level does not already use.",
+            "type": "int",
+            "default": 50,
+            "min": 1,
+            "max": 999
+        }
+    }
+}
